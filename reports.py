@@ -48,46 +48,52 @@ def render():
         df = pd.read_sql(pr.get_songs_per_year_period(whe), engine)
 
 
-        # --- Создаем интерактивный график
-        fig = px.bar(
-            df,
-            x="total_songs",
-            y="song_year",
-            orientation="h",
-            color="total_songs",
-            color_continuous_scale="mint",#teal
-            hover_data=["title", "artist_name"],
-        )
+        if df.empty:
+            st.info("No listening data for the selected period.")
+        else:
+            # --- Создаем интерактивный график
+            fig = px.bar(
+                df,
+                x="total_songs",
+                y="song_year",
+                orientation="h",
+                color="total_songs",
+                color_continuous_scale="mint",#teal
+                hover_data=["title", "artist_name"],
+            )
 
-        fig.update_layout(
-            # plot_bgcolor="#111",
-            # paper_bgcolor="#111",
-            font_color="white",
-            yaxis_title="",
-            xaxis_title="Количество песен",
-            paper_bgcolor="black",
-            plot_bgcolor="black",
-        )
+            fig.update_layout(
+                # plot_bgcolor="#111",
+                # paper_bgcolor="#111",
+                font_color="white",
+                yaxis_title="",
+                xaxis_title="Количество песен",
+                paper_bgcolor="black",
+                plot_bgcolor="black",
+            )
 
 
-        # --- Вывод графика
-        selected = st.plotly_chart(fig, use_container_width=True)
+            # --- Вывод графика
+            st.plotly_chart(fig, use_container_width=True)
 
-        # --- Выпадающий список (выбор десятилетия)
-        selected_decade = st.selectbox(
-            "Choose decade:",
-            df["song_year"].sort_values(ascending=False)
-        )
+            # --- Выпадающий список (выбор десятилетия)
+            selected_decade = st.selectbox(
+                "Choose decade:",
+                df["song_year"].sort_values(ascending=False)
+            )
 
-        # --- Находим песню для выбранного десятилетия
-        row = df[df["song_year"] == selected_decade].iloc[0]
-
-        st.markdown(f"### 🏆 Топ песня • {selected_decade}")
-        col1, col2 = st.columns([1, 4])
-        with col1:
-            st.image(row["logo"], width=100)
-        with col2:
-            st.markdown(f"**{row['title']}** by *{row['artist_name']}*")
+            # --- Находим песню для выбранного десятилетия
+            matching_songs = df[df["song_year"] == selected_decade]
+            if matching_songs.empty:
+                st.info("No top song found for the selected decade.")
+            else:
+                row = matching_songs.iloc[0]
+                st.markdown(f"### 🏆 Топ песня • {selected_decade}")
+                col1, col2 = st.columns([1, 4])
+                with col1:
+                    st.image(row["logo"], width=100)
+                with col2:
+                    st.markdown(f"**{row['title']}** by *{row['artist_name']}*")
 
 
     #-------------------------------------- Распределение по часам ---------------------------------------------------

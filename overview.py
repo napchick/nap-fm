@@ -7,7 +7,6 @@ from database.models import engine
 import page_reqs as pr
 
 
-
 def render():
     # ------------------------
     st.set_page_config(page_title="nap.fm", page_icon="🎧", layout="wide")
@@ -100,16 +99,51 @@ def render():
             st.markdown(f"<a class='link' href='?page=artist&artist_id={row['artist_id']}' target='_self'>{row['name']}</a>",
                 unsafe_allow_html=True)
         with col4:
-            time_of_song = datetime.strptime(row['time'], '%Y-%m-%d %H:%M:%S.%f')
-            time_of_song -= timedelta(hours=3)
-            difference = datetime.now() - time_of_song
-            minutes = difference.total_seconds() / 60
-            if minutes < 60:
-                st.write(f"{int(minutes)} minutes ago")
-            elif minutes >= 60 and minutes < 1440:
-                st.write(f"{int(minutes // 60)} hours ago")
+            time_val = row.get('time') if isinstance(row, dict) else row['time']
+            time_of_song = None
+
+            # If it's already a pandas Timestamp or datetime
+            try:
+                import pandas as _pd
+                if isinstance(time_val, _pd.Timestamp):
+                    time_of_song = time_val.to_pydatetime()
+            except Exception:
+                pass
+
+            if time_of_song is None and isinstance(time_val, datetime):
+                time_of_song = time_val
+
+            # Try parsing common string formats if needed
+            if time_of_song is None:
+                if time_val is None or (isinstance(time_val, float) and pd.isna(time_val)):
+                    time_of_song = None
+                else:
+                    time_str = str(time_val)
+                    for fmt in (
+                        '%Y-%m-%d %H:%M:%S.%f',
+                        '%Y-%m-%d %H:%M:%S',
+                        '%Y-%m-%dT%H:%M:%S.%fZ',
+                        '%Y-%m-%dT%H:%M:%SZ',
+                    ):
+                        try:
+                            time_of_song = datetime.strptime(time_str, fmt)
+                            break
+                        except Exception:
+                            continue
+
+            if not time_of_song:
+                # Fallback: show raw value if we couldn't parse
+                st.write(time_val)
             else:
-                st.write(row["time"])
+                time_of_song -= timedelta(hours=3)
+                difference = datetime.now() - time_of_song
+                minutes = difference.total_seconds() / 60
+                if minutes < 60:
+                    st.write(f"{int(minutes)} minutes ago")
+                elif minutes >= 60 and minutes < 1440:
+                    st.write(f"{int(minutes // 60)} hours ago")
+                else:
+                    st.write(time_of_song.strftime('%Y-%m-%d %H:%M:%S'))
         st.divider()
     col1, col2, col3, col4 = st.columns([1, 1.5, 1.5, 1.5])
     with col4:
@@ -264,3 +298,7 @@ def render():
 
 
     # streamlit run overview.py
+if __name__ == "__main__":
+    from router import run_app
+
+    run_app()

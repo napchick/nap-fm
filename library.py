@@ -251,7 +251,7 @@ def render():
                     st.markdown(f"<a class='link' href='?page=artist&artist_id={row['artist_id']}' target='_self'>{row['name']}</a>",
                         unsafe_allow_html=True)
                 with col4:
-                    time_of_song = datetime.strptime(row['time'], '%Y-%m-%d %H:%M:%S.%f')
+                    time_of_song = pd.to_datetime(row['time']).to_pydatetime()
                     time_of_song -= timedelta(hours=3)
                     difference = datetime.now() - time_of_song
                     minutes = difference.total_seconds() / 60
@@ -260,7 +260,7 @@ def render():
                     elif minutes >= 60 and minutes < 1440:
                         st.write(f"{int(minutes // 60)} hours ago")
                     else:
-                        st.write(row["time"])
+                        st.write(pd.to_datetime(row["time"]).strftime("%Y-%m-%d %H:%M:%S"))
                 st.divider()
 
             # Пагинация с кнопками

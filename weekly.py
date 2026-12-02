@@ -15,9 +15,9 @@ with open("weekly_data.json", "r", encoding="utf-8") as f:
 begin = loaded['begin']
 end = loaded['end']
 scrobbles = loaded["scrobbles"]
-scrobbles_prev = loaded['scrobbles_prev']
+#scrobbles_prev = loaded['scrobbles_prev']
 artists = loaded['artists']
-artists_prev = loaded['artists_prev']
+#artists_prev = loaded['artists_prev']
 unique_artists = loaded['unique_artists']
 # songs = loaded['songs']
 # unique_songs = loaded['unique_songs']
@@ -39,11 +39,12 @@ def render():
 
     with col1:
         # ------------------------------- Количество прослушиваний ---------------------------
-        diff_songs = scrobbles - scrobbles_prev
-        if diff_songs > 0:
-            diff = f"↑{(diff_songs / scrobbles_prev) * 100:.0f}% vs. last week"
-        else:
-            diff = f"↓{(abs(diff_songs) / scrobbles_prev) * 100:.0f}% vs. last week"
+        #diff_songs = scrobbles - scrobbles_prev
+        #if diff_songs > 0:
+        #     diff = f"↑{(diff_songs / scrobbles_prev) * 100:.0f}% vs. last week"
+        # else:
+        #     diff = f"↓{(abs(diff_songs) / scrobbles_prev) * 100:.0f}% vs. last week"
+        diff = "0% vs. last week"
         st.markdown(
             f"""
             <div style="
@@ -141,11 +142,12 @@ def render():
 
     with col2:
         # ----------------------------------- Кол-во прослушанных артистов -------------------------------------
-        diff_artists = artists - artists_prev
-        if diff_artists > 0:
-            diff = f"↑{(diff_artists / artists_prev) * 100:.0f}% vs. last week"
-        else:
-            diff = f'↓{(abs(diff_artists) / artists_prev) * 100:.0f}% vs. last weeks'
+        # diff_artists = artists - artists_prev
+        # if diff_artists > 0:
+        #     diff = f"↑{(diff_artists / artists_prev) * 100:.0f}% vs. last week"
+        # else:
+        #     diff = f'↓{(abs(diff_artists) / artists_prev) * 100:.0f}% vs. last weeks'
+        diff = '0% vs. last weeks'
         st.markdown(
             f"""
             <div style="

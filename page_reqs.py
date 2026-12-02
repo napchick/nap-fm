@@ -276,7 +276,8 @@ def get_genres(where, limit):
         when g.genre_name like '%% rock' or g.genre_name like '%%rock' or g.genre_name like 'rock %%' then 'rock'
         when g.genre_name like 'jazz' or g.genre_name like 'jazz %%' or g.genre_name like '%% jazz' 
             or g.genre_name like 'swing music' or g.genre_name like 'big band' then 'jazz'
-        when g.genre_name like 'schlager' or g.genre_name like 'chanson' then 'schlager'
+        when g.genre_name like 'schlager' or g.genre_name like 'chanson %%' or g.genre_name like 'chanson'
+          then 'schlager'
         when g.genre_name like 'christmas' or g.genre_name like 'adult standards' 
             or g.genre_name like 'singer-songwriter' or g.genre_name like 'doo-wop' then 'oldies'
         when g.genre_name like 'punk' or g.genre_name like '%%punk' or g.genre_name like '%% punk' then 'punk'
@@ -352,30 +353,48 @@ def get_mising_genres(first_date, second_date):
     with subquery as (
     select h.time, h.song_id, g.genre_name, s.title, a.name,
         case 
-        when g.genre_name like '%%rap' or g.genre_name like '%% rap' or g.genre_name like '%% hip hop' then 'rap'
-        when g.genre_name like 'folk' or g.genre_name like 'folr %%' then 'folk'
-        when g.genre_name like 'death%%' or g.genre_name like 'death %%' then 'deathcore'
+        when g.genre_name like '%%rap' or g.genre_name like '%% rap' or g.genre_name like '%% hip hop'
+            then 'rap'
+        when g.genre_name like 'folk' or g.genre_name like 'folr %%'
+            then 'folk'
+        when g.genre_name like 'death%%' or g.genre_name like 'death %%'
+            then 'deathcore'
         when g.genre_name like '%%core' or g.genre_name like 'emo' or g.genre_name like 'djent' or g.genre_name like 'scream%%'
-            or g.genre_name like 'khaleeji' then 'metalcore'
-        when g.genre_name like 'power metal' or g.genre_name like 'symphonic metal' then 'power metal'
-        when g.genre_name like '%% metal' or g.genre_name like 'metal' or g.genre_name like 'industrial' then 'metal'
-        when g.genre_name like '%% rock' or g.genre_name like '%%rock' or g.genre_name like 'rock %%' then 'rock'
+            or g.genre_name like 'khaleeji'
+            then 'metalcore'
+        when g.genre_name like 'power metal' or g.genre_name like 'symphonic metal'
+            then 'power metal'
+        when g.genre_name like '%% metal' or g.genre_name like 'metal' or g.genre_name like 'industrial'
+            then 'metal'
+        when g.genre_name like '%% rock' or g.genre_name like '%%rock' or g.genre_name like 'rock %%'
+            or g.genre_name like 'hard%%'
+            then 'rock'
         when g.genre_name like 'jazz' or g.genre_name like 'jazz %%' or g.genre_name like '%% jazz' 
-            or g.genre_name like 'swing music' or g.genre_name like 'big band' then 'jazz'
-        when g.genre_name like 'schlager' or g.genre_name like 'chanson' then 'schlager'
+            or g.genre_name like 'swing music' or g.genre_name like 'big band'
+            then 'jazz'
+        when g.genre_name like 'schlager' or g.genre_name like 'chanson' or g.genre_name like 'chanson %%'
+            then 'schlager'
         when g.genre_name like 'christmas' or g.genre_name like 'adult standards' 
-            or g.genre_name like 'singer-songwriter' or g.genre_name like 'doo-wop' then 'oldies'
-        when g.genre_name like 'punk' or g.genre_name like '%%punk' or g.genre_name like '%% punk' then 'punk'
+            or g.genre_name like 'singer-songwriter' or g.genre_name like 'doo-wop'
+            then 'oldies'
+        when g.genre_name like 'punk' or g.genre_name like '%%punk' or g.genre_name like '%% punk'
+            then 'punk'
         when g.genre_name like 'pop' or g.genre_name like '%% pop' or g.genre_name like '%%pop' or g.genre_name like 'bolero'
             or g.genre_name like 'variété française' or g.genre_name like '%% dance' or g.genre_name like '%%dance' 
             then 'pop'
-        when g.genre_name like 'elctro%%' or g.genre_name like '%% house' then 'electro'
+        when g.genre_name like 'elctro%%' or g.genre_name like '%% house' or g.genre_name like '%% ambient'
+            or g.genre_name like 'edm' or g.genre_name like 'ebm' then 'electro'
         when g.genre_name like 'soundtrack' then 'soundtrack'
         when g.genre_name like '%%wave' or g.genre_name like '%% wave' then 'wave'
         when g.genre_name like 'opera' or g.genre_name like 'musicals' then 'opera'
         when g.genre_name like 'grunge' then 'grunge'
         when g.genre_name like 'motown' then 'motown'
-        when g.genre_name like 'classical' then 'classic'
+        when g.genre_name like 'classical' or g.genre_name like 'orchestral' then 'classic'
+        when g.genre_name like 'shoegaze' or  g.genre_name like '%%gaze' then 'shoegaze'
+        when g.genre_name like '%% soul' then 'soul'
+        when g.genre_name like 'disco' or g.genre_name like '%%disco' then 'disco'
+        when g.genre_name like 'funk' or g.genre_name like '%%funk' or g.genre_name like '%% funk'
+            then 'funk'
         else '-'
         end as new_genre
     FROM songs s join history h on s.song_id = h.song_id 
@@ -420,6 +439,7 @@ def get_song_information(id):
     """
 
     return song_information
+
 
 
 # история прослушивания песни
@@ -496,14 +516,13 @@ count_gens = """
         """
 
 
-
 # df = pd.read_sql(get_genres('', ''), engine)
-# #df = pd.read_sql(get_mising_genres('', ''), engine)
-# # # # df = pd.read_sql(get_artist_genres(2), engine)
-# # df = pd.read_sql(get_artist_genres(39), engine)
-# df = pd.read_sql(gens, engine)
+# df = pd.read_sql(get_mising_genres('', ''), engine)
+# # # # # df = pd.read_sql(get_artist_genres(2), engine)
+# # # df = pd.read_sql(get_artist_genres(39), engine)
+# # df = pd.read_sql(gens, engine)
 
 # print(df)
 
 
-# python page_reqs.py
+#

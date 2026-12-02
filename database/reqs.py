@@ -134,7 +134,7 @@ def set_artist(artist_name, followers, popularity, photo, birthday, country):
         artist_id = result.scalar()
         # добавляем артиста
         artist = Artist(artist_id=artist_id + 1, name=artist_name, followers=followers, popularity=popularity, 
-                        photo=photo, birthday=birthday, country=country, country_code= '', tags='')
+                        photo=photo, birthday=birthday, country=country, tags='')
         session.add(artist)
         session.commit()
 
@@ -173,6 +173,60 @@ def set_history(song_id, time):
         song = History(id=history_id + 1, song_id=song_id, time=time)
         session.add(song)
         session.commit()
+
+
+
+# добавить параметры песни (+)
+def set_song_params(song_id, spotify_id, acousticness, danceability, energy, instrumentalness,
+                          key, liveness, loudness, mode, speechiness, tempo, valence, is_info):
+    with Session(engine) as session:
+        # Собираем только те параметры, которые были переданы (не None)
+        update_data = {}
+
+        if spotify_id is not None:
+            update_data['spotify_id'] = spotify_id
+        if acousticness is not None:
+            update_data['acousticness'] = acousticness
+        if danceability is not None:
+            update_data['danceability'] = danceability
+        if energy is not None:
+            update_data['energy'] = energy
+        if instrumentalness is not None:
+            update_data['instrumentalness'] = instrumentalness
+        if key is not None:
+            update_data['key'] = key
+        if liveness is not None:
+            update_data['liveness'] = liveness
+        if loudness is not None:
+            update_data['loudness'] = loudness
+        if mode is not None:
+            update_data['mode'] = mode
+        if speechiness is not None:
+            update_data['speechiness'] = speechiness
+        if tempo is not None:
+            update_data['tempo'] = tempo
+        if valence is not None:
+            update_data['valence'] = valence
+        if is_info is not None:
+            update_data['is_info'] = is_info
+
+        if not update_data:
+            print(f"Для song_id={song_id} нет данных для обновления")
+            return False
+
+        # Выполняем обновление
+        stmt = update(Song).where(Song.song_id == song_id).values(**update_data)
+
+        result = session.execute(stmt)
+        session.commit()
+
+        if result.rowcount > 0:
+            print(f"✅ Успешно обновлена песня song_id = {song_id}")
+            return True
+        else:
+            print(f"⚠️ Песня с song_id = {song_id} не найдена в базе")
+            return False
+
 
 
 ####

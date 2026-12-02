@@ -8,12 +8,12 @@ import json
 with open("weekly_data.json", "r", encoding="utf-8") as f:
     loaded = json.load(f)
 
-# начало нового периоды. Пока так, но потом берем end из json
-#begin = loaded['end']
+
 begin = datetime.strptime(loaded['end'], "%Y-%m-%dT%H:%M:%S.%fZ")
-#begin = datetime.strptime('2026-02-23T00:00:07.566Z', "%Y-%m-%dT%H:%M:%S.%fZ") # "%Y-%m-%dT%H:%M:%SZ"
 # Конец текущего периода
 end = begin + timedelta(weeks=1)
+# end = datetime.now()
+# begin = end - timedelta(weeks=1)
 
 # Количество прослушиваний за неделю
 scrobbles = pd.read_sql(pr.get_scrobbles(f"where time >= '{begin}'"), engine)['count'].iloc[0]

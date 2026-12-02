@@ -6,57 +6,39 @@ import overview, library, artists, songs, reports, weekly
 def render_top_menu(active_page):
     st.markdown("""
         <style>
-        .menu-container {
-            display: flex;
-            gap: 35px;
-            padding: 20px 40px;
+        .st-key-top_navigation div[data-testid="stButton"] > button {
+            background: transparent !important;
+            border: 0 !important;
+            color: white !important;
             font-size: 22px;
             font-weight: 600;
+            padding: 12px 0;
+            box-shadow: none !important;
         }
-
-        .menu-item {
-            color: white;
-            text-decoration: none;
-            position: relative;
-            padding-bottom: 6px;
+        .st-key-top_navigation div[data-testid="stButton"] > button[kind="secondary"]:hover {
+            background: transparent !important;
+            border: 0 !important;
+            border-bottom: 3px solid #1DB954 !important;
+            color: #1DB954 !important;
+            box-shadow: none !important;
         }
-                
-        .menu-item:hover {
-            color: white;
+        .st-key-top_navigation div[data-testid="stButton"] > button[kind="primary"] {
+            background: transparent !important;
+            border: 0 !important;
+            border-bottom: 3px solid #1DB954 !important;
+            border-radius: 0;
+            color: #1DB954 !important;
+            box-shadow: none !important;
         }
-
-        .menu-item:hover::after {
-            color: white;
-            content: "";
-            position: absolute;
-            left: 0;
-            bottom: 0;
-            height: 3px;
-            width: 100%;
-            background-color: #1DB954;
-        }
-
-        .menu-item-active {
-            color: white;
-            text-decoration: none;
-            font-weight: 700;
-            position: relative;
-            padding-bottom: 6px;
-        }
-
-        .menu-item-active::after {
-            content: "";
-            position: absolute;
-            left: 0;
-            bottom: 0;
-            height: 3px;
-            width: 100%;
-            background-color: #1DB954;
+        .st-key-top_navigation div[data-testid="stButton"] > button[kind="primary"]:hover {
+            background: transparent !important;
+            border: 0 !important;
+            border-bottom: 3px solid #1DB954 !important;
+            color: #1DB954 !important;
+            box-shadow: none !important;
         }
         </style>
     """, unsafe_allow_html=True)
-
-    html = '<div class="menu-container">'
 
     tabs = {
         "overview": "Overview",
@@ -65,41 +47,42 @@ def render_top_menu(active_page):
         "weekly": "Weekly"
     }
 
-    for key, label in tabs.items():
-        if key == active_page:
-            html += f'<a class="menu-item-active" href="?page={key}" target="_self" >{label}</a>'
-        else:
-            html += f'<a class="menu-item" href="?page={key}" target="_self" >{label}</a>'
-
-    html += '</div>'
-
-    st.markdown(html, unsafe_allow_html=True)
-
-
-page = st.query_params.get("page", "overview")
-
-
-
-# делаем кнопки для переход на другую страницу
-#render_sidebar_menu(tabs, page)
-render_top_menu(page)
+    with st.container(key="top_navigation"):
+        columns = st.columns(len(tabs))
+        for column, (key, label) in zip(columns, tabs.items()):
+            with column:
+                if st.button(
+                    label,
+                    key=f"nav_{key}",
+                    type="primary" if key == active_page else "secondary",
+                    use_container_width=True
+                ):
+                    st.query_params.clear()
+                    st.query_params["page"] = key
+                    st.rerun()
 
 
-if page == "overview":
-    back = page
-    overview.render()
-elif page == "library":
-    back = page
-    library.render()
-elif page == "artist":
-    artists.render()
-elif page == "song":
-    songs.render()
-elif page == 'reports':
-    reports.render()
-elif page == 'weekly':
-    weekly.render()
-else:
-    st.write("Page not found")
+def run_app():
+    page = st.query_params.get("page", "overview")
+    render_top_menu(page)
+
+    if page == "overview":
+        overview.render()
+    elif page == "library":
+        library.render()
+    elif page == "artist":
+        artists.render()
+    elif page == "song":
+        songs.render()
+    elif page == "reports":
+        reports.render()
+    elif page == "weekly":
+        weekly.render()
+    else:
+        st.write("Page not found")
+
+
+if __name__ == "__main__":
+    run_app()
 
 # streamlit run router.py
