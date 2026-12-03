@@ -7,7 +7,7 @@ on:
   push:
     branches: [ "main", "new-version" ]
   schedule:
-    - cron: "*/25 * * * *" 
+    - cron: "7,32,57 * * * *"
   workflow_dispatch:
 
 jobs:
